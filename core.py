@@ -17,7 +17,7 @@ ROTATE_TOOL_ID = "rotate_canvas.rotate_view"
 # Tools we cannot remap yet. In these cases the view is shown unrotated instead,
 # so what you see always matches what the tool will do.
 UNSUPPORTED_TOOL_WORDS = ("clone", "annotat", "sample", "eyedrop")
-LINEAR_TEX_FORMATS = {'SRGB8_ALPHA8', 'SRGBA8', 'RGBA16F', 'RGBA32F', 'RGB16F', 'RGB32F'}
+LINEAR_TEX_FORMATS = {'SRGB8_A8', 'SRGB8_ALPHA8', 'SRGBA8', 'RGBA16F', 'RGBA32F', 'RGB16F', 'RGB32F'}
 UV_CACHE_TTL = 0.5  # seconds (for Object/Paint mode edge extraction)
 
 SIZE_FACTOR = 0.5
@@ -239,7 +239,11 @@ def _image_shader(image, texture):
     tex_fmt = getattr(texture, "format", "")
     is_linear = (
         colorspace not in {'Non-Color', 'Raw'}
-        and (getattr(image, "is_float", False) or tex_fmt in LINEAR_TEX_FORMATS)
+        and (
+            getattr(image, "is_float", False)
+            or "SRGB" in tex_fmt
+            or tex_fmt in LINEAR_TEX_FORMATS
+        )
     )
     if is_linear:
         try:
