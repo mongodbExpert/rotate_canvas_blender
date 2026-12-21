@@ -215,13 +215,23 @@ def _background_color():
         return FALLBACK_BG
 
 
-def _uv_line_color():
-    """Return a crisp, high-contrast RGBA color for the rotated UV wireframe."""
+def _uv_line_color(space=None):
+    """Match Blender's native Paint-mode UV overlay color (theme uv_shadow, not orange)."""
+    alpha = 0.7
     try:
-        c = bpy.context.preferences.themes[0].image_editor.edge_select
-        return (c[0], c[1], c[2], 0.75)
+        uv_ed = getattr(space, "uv_editor", None)
+        if uv_ed is not None:
+            uv_alpha = float(getattr(uv_ed, "uv_edge_opacity", getattr(uv_ed, "uv_opacity", 1.0)))
+            if 0.0 < uv_alpha <= 1.0:
+                alpha = uv_alpha
     except Exception:
-        return (1.0, 0.85, 0.35, 0.75)
+        pass
+    try:
+        c = bpy.context.preferences.themes[0].image_editor.uv_shadow
+        a = float(c[3]) * alpha if len(c) > 3 else alpha
+        return (c[0], c[1], c[2], a)
+    except Exception:
+        return (0.44, 0.44, 0.44, alpha)
 
 
 def _image_shader(image, texture):
@@ -390,7 +400,7 @@ def _draw_uv_overlay(context, space, region, angle):
     batch = batch_for_shader(shader, 'LINES', {"pos": verts})
     gpu.state.line_width_set(1.0)
     shader.bind()
-    shader.uniform_float("color", _uv_line_color())
+    shader.uniform_float("color", _uv_line_color(space))
     batch.draw(shader)
 
 
