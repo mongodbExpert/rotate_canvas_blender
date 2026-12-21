@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+
+id = "rotate_canvas"
+version = "0.3.0"
+name = "Rotate Canvas"
+tagline = "Rotate the Image Editor view while painting"
+maintainer = "Your Name <you@example.com>"
+
+type = "add-on"
+
+tags = ["Paint"]
+
+# Developed and tested on 5.3.1 only. Lower this after testing older versions.
+blender_version_min = "5.0.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
